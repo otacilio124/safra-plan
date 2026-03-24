@@ -137,7 +137,7 @@
 | EXPT-03 | Phase 7 | Pending |
 | PLAT-01 | Phase 7 | Pending |
 | PLAT-02 | Phase 7 | Pending |
-| PLAT-03 | Phase 2 | Pending |
+| PLAT-03 | Phase 2 | Complete |
 | PLAT-04 | Phase 1 | Complete |
 
 **Coverage:**

@@ -15,6 +15,31 @@ This document will track the backend contract for SafraPlan, including internal 
 - `/alerts`
 - `/exports`
 
+## Implemented Endpoints
+
+### `GET /`
+
+Returns a lightweight service message.
+
+### `GET /api/health`
+
+Checks API availability and database connectivity.
+
+Example response:
+
+```json
+{
+  "status": "ok",
+  "service": "safraplan-backend",
+  "environment": "development",
+  "timestamp": "2026-03-24T00:00:00.000Z"
+}
+```
+
+### `GET /api/meta`
+
+Returns basic API metadata and current project focus.
+
 ## Planned External Integrations
 
 ### Weather
@@ -59,4 +84,4 @@ Planned variables:
 
 ## Status
 
-API contracts are not implemented yet. This file will be updated during backend and integration phases.
+The API foundation is implemented, but business endpoints are still pending future phases.

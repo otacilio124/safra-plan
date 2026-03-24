@@ -2,13 +2,21 @@
 
 ## Overview
 
-SafraPlan is being structured as a multi-service platform with a React frontend, an Express API, and a PostgreSQL/PostGIS database. The architecture is being shaped to support geospatial workflows, weather integrations, satellite imagery overlays, and future PWA/offline capabilities.
+SafraPlan is structured as a multi-service platform with a React frontend, an Express API, and a PostgreSQL/PostGIS database. The architecture is now prepared for local development through Docker Compose so frontend, backend, and spatial database concerns can evolve independently.
 
 ## Initial Service Boundaries
 
 - `frontend`: React 18 + Vite + TypeScript application
 - `backend`: Node.js + Express + Prisma API
 - `database`: PostgreSQL + PostGIS for relational and spatial data
+
+## Current Runtime Topology
+
+- `frontend` runs on `localhost:5173`
+- `backend` runs on `localhost:3333`
+- `postgres` runs on `localhost:5432`
+
+Docker Compose orchestrates the three services with source bind mounts for fast development and isolated named volumes for `node_modules` and database persistence.
 
 ## Core Domain Modules
 
@@ -46,6 +54,14 @@ The backend will expose REST endpoints initially for:
 - export jobs
 
 Spatial operations will rely on PostGIS for centroid extraction, area computation, and polygon persistence.
+
+The first backend slice already includes:
+
+- Express app bootstrap
+- environment validation with Zod
+- Prisma client bootstrap
+- health and metadata routes
+- PostgreSQL datasource configuration with PostGIS extension enabled in Prisma schema
 
 ## Data Flow Direction
 

@@ -60,13 +60,15 @@ Projeto criado por Otacilio de Oliveira Neto, Federal District, Brazil.
 
 This repository is in the initial foundation phase.
 
-Completed in this first setup wave:
+Completed so far:
 
 - Git repository initialized
 - Vite React TypeScript app scaffolded in [`/safra-plan`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/safra-plan)
 - Tailwind CSS integrated using the official Vite plugin flow
 - React aligned to version 18
 - Initial project documentation created in [`/docs`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/docs) and [`.planning`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/.planning)
+- Backend foundation created in [`/backend`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/backend)
+- Docker Compose development stack created for frontend, backend, and PostGIS
 
 ## Planned MVP Features
 
@@ -86,6 +88,8 @@ Completed in this first setup wave:
 ## Repository Structure
 
 - [`/safra-plan`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/safra-plan): frontend application scaffold
+- [`/backend`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/backend): backend API, Prisma schema, and runtime config
+- [`/docker-compose.yml`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/docker-compose.yml): local multi-service orchestration
 - [`/docs/ARCHITECTURE.md`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/docs/ARCHITECTURE.md): living architecture notes
 - [`/docs/API.md`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/docs/API.md): API contracts and integration notes
 - [`/docs/DEPLOY.md`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/docs/DEPLOY.md): deployment and environment guidance
@@ -117,13 +121,23 @@ npm run dev
 
 ### Docker setup
 
-Docker services are planned for the next implementation wave and will include:
+1. Create a local env file:
 
-- frontend
-- backend
-- postgres with PostGIS
+```bash
+copy .env.example .env
+```
 
-The deployment guide will be expanded in [`docs/DEPLOY.md`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/docs/DEPLOY.md) as those services are added.
+2. Start the stack:
+
+```bash
+docker compose up --build
+```
+
+3. Access:
+
+- Frontend: `http://localhost:5173`
+- Backend: `http://localhost:3333`
+- Backend health: `http://localhost:3333/api/health`
 
 ## API Keys Setup
 
@@ -134,7 +148,7 @@ The following integrations are planned and will require environment variables:
 - JWT secret
 - PostgreSQL connection URL
 
-Detailed setup instructions will be maintained in:
+Detailed setup instructions are maintained in:
 
 - [`docs/API.md`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/docs/API.md)
 - [`docs/DEPLOY.md`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/docs/DEPLOY.md)
@@ -151,7 +165,7 @@ Expected flow:
 4. verify the work
 5. prepare it for shipping
 
-The current initialization already created the base planning artifacts so the next phase can continue with structured execution.
+The current initialization already created the base planning artifacts and phase-2 infrastructure so the next implementation wave can move into backend auth and domain features.
 
 ## Contribution Guide
 
