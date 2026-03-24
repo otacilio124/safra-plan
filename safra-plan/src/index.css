@@ -1,9 +1,10 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap");
 @import "tailwindcss";
 
 :root {
-  font-family: Georgia, Cambria, "Times New Roman", serif;
+  font-family: "DM Sans", system-ui, sans-serif;
   color: #1c1917;
-  background: #f5f5f4;
+  background: #f5f0df;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -22,4 +23,16 @@ body,
 
 body {
   margin: 0;
+  background: #f5f0df;
+}
+
+@theme {
+  --font-display: "Fraunces", Georgia, serif;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
 }

@@ -9,12 +9,79 @@ datasource db {
   extensions = [postgis]
 }
 
+enum UserRole {
+  ADMIN
+  MANAGER
+  VIEWER
+}
+
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  passwordHash String
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id              String           @id @default(cuid())
+  email           String           @unique
+  fullName        String?
+  role            UserRole         @default(ADMIN)
+  passwordHash    String
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  farms           Farm[]
+  createdUsers    User[]           @relation("UserCreator")
+  createdBy       User?            @relation("UserCreator", fields: [createdById], references: [id])
+  createdById     String?
+  farmAccesses    UserFarmAccess[]
 
   @@map("users")
+}
+
+model Farm {
+  id                String           @id @default(cuid())
+  name              String
+  city              String?
+  state             String?
+  cityCode          String?
+  stateCode         String?
+  weatherLatitude   Decimal?         @db.Decimal(10, 6)
+  weatherLongitude  Decimal?         @db.Decimal(10, 6)
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+  ownerId           String
+  owner             User             @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  talhoes           Talhao[]
+  userAccesses      UserFarmAccess[]
+
+  @@map("farms")
+}
+
+model Talhao {
+  id                    String   @id @default(cuid())
+  name                  String
+  colorHex              String   @default("#16a34a")
+  cropType              String
+  variety               String?
+  plantingDate          DateTime?
+  expectedHarvestStart  DateTime?
+  expectedHarvestEnd    DateTime?
+  soilType              String?
+  historicalYield       String?
+  areaHectares          Decimal? @db.Decimal(10, 2)
+  geoJson               Json
+  centroidLatitude      Decimal? @db.Decimal(10, 6)
+  centroidLongitude     Decimal? @db.Decimal(10, 6)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  farmId                String
+  farm                  Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+
+  @@map("talhoes")
+}
+
+model UserFarmAccess {
+  id        String   @id @default(cuid())
+  userId    String
+  farmId    String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  farm      Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, farmId])
+  @@map("user_farm_accesses")
 }

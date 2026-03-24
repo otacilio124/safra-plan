@@ -19,7 +19,7 @@ authRouter.post('/signup', async (request: Request, response: Response) => {
     })
   }
 
-  const { email, password } = parsed.data
+  const { email, fullName, password } = parsed.data
   const existingUser = await prisma.user.findUnique({
     where: { email },
   })
@@ -35,11 +35,14 @@ authRouter.post('/signup', async (request: Request, response: Response) => {
   const user = await prisma.user.create({
     data: {
       email,
+      fullName,
       passwordHash,
     },
     select: {
       id: true,
       email: true,
+      fullName: true,
+      role: true,
       createdAt: true,
     },
   })
@@ -94,6 +97,8 @@ authRouter.post('/login', async (request: Request, response: Response) => {
     user: {
       id: user.id,
       email: user.email,
+      fullName: user.fullName,
+      role: user.role,
       createdAt: user.createdAt,
     },
   })
@@ -105,6 +110,8 @@ authRouter.get('/me', requireAuth, async (request: Request, response: Response) 
     select: {
       id: true,
       email: true,
+      fullName: true,
+      role: true,
       createdAt: true,
       updatedAt: true,
     },

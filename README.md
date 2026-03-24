@@ -98,47 +98,73 @@ Completed so far:
 - [`.planning/REQUIREMENTS.md`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/.planning/REQUIREMENTS.md): scoped requirements
 - [`.planning/config.json`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/.planning/config.json): workflow defaults
 
-## Installation
+## Installation And Run
 
-### Local frontend setup
+### Prerequisites
 
-1. Go to the frontend app:
+- Node.js 20+
+- npm 10+
+- Docker Desktop with Linux containers enabled (for Docker workflow)
 
-```bash
-cd safra-plan
-```
-
-2. Install dependencies:
+### 1. Clone And Configure
 
 ```bash
-npm install
-```
-
-3. Start the development server:
-
-```bash
-npm run dev
-```
-
-### Docker setup
-
-1. Create a local env file:
-
-```bash
+git clone <your-repo-url>
+cd safrabox
 copy .env.example .env
 ```
 
-2. Start the stack:
+### 2. Run With Docker (recommended)
 
 ```bash
 docker compose up --build
 ```
 
-3. Access:
+Services:
 
 - Frontend: `http://localhost:5173`
-- Backend: `http://localhost:3333`
+- Backend API: `http://localhost:3333`
 - Backend health: `http://localhost:3333/api/health`
+
+Stop stack:
+
+```bash
+docker compose down
+```
+
+### 3. Run Locally Without Docker
+
+1. Backend:
+
+```bash
+cd backend
+npm install
+npm run prisma:generate
+npx prisma db push
+npm run dev
+```
+
+2. Frontend (new terminal):
+
+```bash
+cd safra-plan
+npm install
+npm run dev
+```
+
+3. Open:
+
+- Frontend: `http://localhost:5173`
+- API health: `http://localhost:3333/api/health`
+
+### 4. Production Build Check
+
+```bash
+cd backend
+npm run build
+cd ../safra-plan
+npx tsc -b
+```
 
 ## API Keys Setup
 
@@ -153,6 +179,21 @@ Detailed setup instructions are maintained in:
 
 - [`docs/API.md`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/docs/API.md)
 - [`docs/DEPLOY.md`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/docs/DEPLOY.md)
+
+## Documentation
+
+Main project docs are maintained and versioned in the `docs` folder:
+
+- [`docs/ARCHITECTURE.md`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/docs/ARCHITECTURE.md): modules, data flow, and technical decisions
+- [`docs/API.md`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/docs/API.md): endpoint contracts, auth flow, payloads, and examples
+- [`docs/DEPLOY.md`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/docs/DEPLOY.md): local, Docker, and deployment guidance
+
+Planning artifacts used by the workflow live in:
+
+- [`.planning/PROJECT.md`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/.planning/PROJECT.md)
+- [`.planning/REQUIREMENTS.md`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/.planning/REQUIREMENTS.md)
+- [`.planning/ROADMAP.md`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/.planning/ROADMAP.md)
+- [`.planning/STATE.md`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/.planning/STATE.md)
 
 ## GSD Workflow
 

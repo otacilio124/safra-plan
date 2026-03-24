@@ -1,72 +1,163 @@
 import type { FormEvent } from 'react'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
+
+import { AuthPage } from './pages/AuthPage'
+import { DashboardPage } from './pages/DashboardPage'
+import { LandingPage } from './pages/LandingPage'
 
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3333/api'
 const TOKEN_STORAGE_KEY = 'safraplan.access-token'
 
-type AuthMode = 'signup' | 'login'
-type User = {
+function pickIssueMessage(issues: unknown) {
+  if (!issues || typeof issues !== 'object') {
+    return null
+  }
+
+  const issueObject = issues as { fieldErrors?: Record<string, string[]>; formErrors?: string[] }
+  const fieldErrors = issueObject.fieldErrors ? Object.values(issueObject.fieldErrors).flat() : []
+  const formErrors = issueObject.formErrors ?? []
+  return fieldErrors[0] ?? formErrors[0] ?? null
+}
+
+export type User = {
   id: string
   email: string
+  fullName?: string | null
+  role?: 'ADMIN' | 'MANAGER' | 'VIEWER'
   createdAt: string
   updatedAt?: string
 }
 
-function App() {
-  const [mode, setMode] = useState<AuthMode>('signup')
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
+export type Talhao = {
+  id: string
+  name: string
+  colorHex: string
+  cropType: string
+  variety: string | null
+  soilType: string | null
+  areaHectares: string | number | null
+  centroidLatitude?: string | number | null
+  centroidLongitude?: string | number | null
+  geoJson: {
+    type: 'Polygon'
+    coordinates: number[][][]
+  }
+}
+
+export type Farm = {
+  id: string
+  name: string
+  city: string | null
+  state: string | null
+  cityCode?: string | null
+  stateCode?: string | null
+  talhoes: Talhao[]
+}
+
+export type ManagedUser = {
+  id: string
+  email: string
+  fullName?: string | null
+  role: 'ADMIN' | 'MANAGER' | 'VIEWER'
+  accessibleFarms: Array<{ id: string; name: string }>
+  createdAt: string
+}
+
+type AuthMode = 'signup' | 'login'
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AppShell />
+    </BrowserRouter>
+  )
+}
+
+function AppShell() {
+  const navigate = useNavigate()
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_STORAGE_KEY) ?? '')
   const [user, setUser] = useState<User | null>(null)
-  const [status, setStatus] = useState('Conecte sua conta para abrir a operacao inicial do SafraPlan.')
+  const [farms, setFarms] = useState<Farm[]>([])
+  const [selectedFarmId, setSelectedFarmId] = useState('')
+  const [status, setStatus] = useState('Bem-vindo ao SafraPlan.')
   const [loading, setLoading] = useState(false)
+
+  const selectedFarm = useMemo(
+    () => farms.find((farm) => farm.id === selectedFarmId) ?? farms[0] ?? null,
+    [farms, selectedFarmId],
+  )
 
   useEffect(() => {
     if (!token) {
       setUser(null)
+      setFarms([])
+      setSelectedFarmId('')
       return
     }
 
     let cancelled = false
 
-    async function loadSession() {
+    async function bootstrap() {
       try {
-        const response = await fetch(`${API_URL}/auth/me`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        })
+        const [sessionResponse, farmsResponse] = await Promise.all([
+          fetch(`${API_URL}/auth/me`, {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }),
+          fetch(`${API_URL}/farms`, {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }),
+        ])
 
-        if (!response.ok) {
+        if (!sessionResponse.ok) {
           throw new Error('Sua sessao nao pode ser restaurada.')
         }
 
-        const data = (await response.json()) as { user: User }
+        const sessionData = (await sessionResponse.json()) as { user: User }
+
+        if (!farmsResponse.ok) {
+          throw new Error('Nao foi possivel carregar as fazendas.')
+        }
+
+        const farmsData = (await farmsResponse.json()) as { farms: Farm[] }
 
         if (!cancelled) {
-          setUser(data.user)
-          setStatus(`Sessao ativa para ${data.user.email}.`)
+          setUser(sessionData.user)
+          setFarms(farmsData.farms)
+          setSelectedFarmId((current) => current || farmsData.farms[0]?.id || '')
+          setStatus(`Sessao ativa para ${sessionData.user.email}.`)
         }
       } catch (error) {
         if (!cancelled) {
           localStorage.removeItem(TOKEN_STORAGE_KEY)
           setToken('')
           setUser(null)
+          setFarms([])
+          setSelectedFarmId('')
           setStatus(error instanceof Error ? error.message : 'Falha ao recuperar sessao.')
         }
       }
     }
 
-    void loadSession()
+    void bootstrap()
 
     return () => {
       cancelled = true
     }
   }, [token])
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleAuth(mode: AuthMode, event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setLoading(true)
+
+    const formData = new FormData(event.currentTarget)
+    const email = String(formData.get('email') ?? '')
+    const fullName = String(formData.get('fullName') ?? '')
+    const password = String(formData.get('password') ?? '')
     setStatus(mode === 'signup' ? 'Criando acesso do produtor...' : 'Entrando no painel...')
 
     try {
@@ -75,7 +166,7 @@ function App() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, fullName: fullName || undefined, password }),
       })
 
       const data = (await response.json()) as {
@@ -91,12 +182,8 @@ function App() {
       localStorage.setItem(TOKEN_STORAGE_KEY, data.accessToken)
       setToken(data.accessToken)
       setUser(data.user)
-      setPassword('')
-      setStatus(
-        mode === 'signup'
-          ? 'Conta criada com sucesso. O caderno de safra ja esta liberado.'
-          : 'Login realizado. Ambiente pronto para as proximas fases.',
-      )
+      setStatus(mode === 'signup' ? 'Conta criada com sucesso.' : 'Login realizado com sucesso.')
+      navigate('/dashboard')
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'Erro inesperado na autenticacao.')
     } finally {
@@ -104,184 +191,286 @@ function App() {
     }
   }
 
-  function handleLogout() {
+  async function createFarm(input: {
+    name: string
+    city: string
+    state: string
+    cityCode: string
+    stateCode: string
+  }) {
+    if (!token) {
+      return
+    }
+
+    const response = await fetch(`${API_URL}/farms`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(input),
+    })
+
+    const data = (await response.json()) as {
+      farm?: Omit<Farm, 'talhoes'> & { talhoes?: Talhao[] }
+      message?: string
+    }
+
+    if (!response.ok || !data.farm) {
+      setStatus(data.message ?? 'Nao foi possivel cadastrar a fazenda.')
+      return
+    }
+
+    const createdFarm: Farm = {
+      ...data.farm,
+      talhoes: data.farm.talhoes ?? [],
+    }
+
+    setFarms((current) => [createdFarm, ...current])
+    setSelectedFarmId(createdFarm.id)
+    setStatus(`Fazenda ${createdFarm.name} cadastrada com sucesso.`)
+  }
+
+  async function createTalhao(input: {
+    farmId: string
+    name: string
+    colorHex: string
+    cropType: string
+    variety?: string
+    soilType?: string
+    areaHectares?: number
+    centroidLatitude?: number
+    centroidLongitude?: number
+    geoJson: {
+      type: 'Polygon'
+      coordinates: number[][][]
+    }
+  }) {
+    if (!token) {
+      return
+    }
+
+    const response = await fetch(`${API_URL}/farms/talhoes`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(input),
+    })
+
+    const data = (await response.json()) as {
+      talhao?: Talhao
+      message?: string
+      issues?: { fieldErrors?: Record<string, string[]>; formErrors?: string[] }
+    }
+
+    if (!response.ok || !data.talhao) {
+      setStatus(pickIssueMessage(data.issues) ?? data.message ?? 'Nao foi possivel cadastrar o talhao.')
+      return
+    }
+
+    setFarms((current) =>
+      current.map((farm) =>
+        farm.id === input.farmId ? { ...farm, talhoes: [data.talhao!, ...farm.talhoes] } : farm,
+      ),
+    )
+    setStatus(`Talhao ${data.talhao.name} criado com sucesso.`)
+  }
+
+  async function updateFarm(farmId: string, input: Partial<Pick<Farm, 'name' | 'city' | 'state' | 'cityCode' | 'stateCode'>>) {
+    if (!token) {
+      return
+    }
+
+    const response = await fetch(`${API_URL}/farms/${farmId}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(input),
+    })
+
+    const data = (await response.json()) as { farm?: Farm; message?: string }
+
+    if (!response.ok || !data.farm) {
+      setStatus(data.message ?? 'Nao foi possivel atualizar a fazenda.')
+      return
+    }
+
+    setFarms((current) => current.map((farm) => (farm.id === farmId ? { ...farm, ...data.farm!, talhoes: farm.talhoes } : farm)))
+    setStatus(`Fazenda ${data.farm.name} atualizada com sucesso.`)
+  }
+
+  async function deleteFarm(farmId: string) {
+    if (!token) {
+      return
+    }
+
+    const response = await fetch(`${API_URL}/farms/${farmId}`, {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+
+    if (!response.ok) {
+      const data = (await response.json().catch(() => ({ message: 'Nao foi possivel excluir a fazenda.' }))) as {
+        message?: string
+      }
+      setStatus(data.message ?? 'Nao foi possivel excluir a fazenda.')
+      return
+    }
+
+    setFarms((current) => {
+      const next = current.filter((farm) => farm.id !== farmId)
+      setSelectedFarmId((selected) => (selected === farmId ? next[0]?.id ?? '' : selected))
+      return next
+    })
+    setStatus('Fazenda removida com sucesso.')
+  }
+
+  async function updateTalhao(
+    farmId: string,
+    talhaoId: string,
+    input: Partial<Omit<Talhao, 'id'>> & {
+      centroidLatitude?: number
+      centroidLongitude?: number
+      geoJson?: {
+        type: 'Polygon'
+        coordinates: number[][][]
+      }
+      areaHectares?: number
+    },
+  ) {
+    if (!token) {
+      return
+    }
+
+    const response = await fetch(`${API_URL}/farms/talhoes/${talhaoId}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(input),
+    })
+
+    const data = (await response.json()) as {
+      talhao?: Talhao
+      message?: string
+      issues?: { fieldErrors?: Record<string, string[]>; formErrors?: string[] }
+    }
+
+    if (!response.ok || !data.talhao) {
+      setStatus(pickIssueMessage(data.issues) ?? data.message ?? 'Nao foi possivel atualizar o talhao.')
+      return
+    }
+
+    setFarms((current) =>
+      current.map((farm) =>
+        farm.id === farmId
+          ? {
+              ...farm,
+              talhoes: farm.talhoes.map((talhao) => (talhao.id === talhaoId ? data.talhao! : talhao)),
+            }
+          : farm,
+      ),
+    )
+    setStatus(`Talhao ${data.talhao.name} atualizado com sucesso.`)
+  }
+
+  async function deleteTalhao(farmId: string, talhaoId: string) {
+    if (!token) {
+      return
+    }
+
+    const response = await fetch(`${API_URL}/farms/talhoes/${talhaoId}`, {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+
+    if (!response.ok) {
+      const data = (await response.json().catch(() => ({ message: 'Nao foi possivel excluir o talhao.' }))) as {
+        message?: string
+      }
+      setStatus(data.message ?? 'Nao foi possivel excluir o talhao.')
+      return
+    }
+
+    setFarms((current) =>
+      current.map((farm) =>
+        farm.id === farmId
+          ? {
+              ...farm,
+              talhoes: farm.talhoes.filter((talhao) => talhao.id !== talhaoId),
+            }
+          : farm,
+      ),
+    )
+    setStatus('Talhao removido com sucesso.')
+  }
+
+  function logout() {
     localStorage.removeItem(TOKEN_STORAGE_KEY)
     setToken('')
     setUser(null)
-    setStatus('Sessao encerrada. Voce pode entrar novamente quando quiser.')
+    setFarms([])
+    setSelectedFarmId('')
+    setStatus('Sessao encerrada.')
+    navigate('/')
   }
 
-  const highlights = [
-    'Cadastro e login JWT preparados para a operacao inicial',
-    'Base pronta para fazendas, talhoes e geometrias em PostGIS',
-    'Visual mais agro, com clima de campo e painel de safra',
-  ]
-
   return (
-    <main className="min-h-screen bg-[linear-gradient(180deg,_#5f7446_0%,_#7a8d4c_18%,_#c6b07a_52%,_#efe4c4_100%)] text-stone-950">
-      <section className="mx-auto flex min-h-screen max-w-7xl flex-col px-5 py-6 sm:px-8 lg:px-10">
-        <header className="flex items-center justify-between rounded-full border border-emerald-950/10 bg-[#f5eed7]/80 px-5 py-3 shadow-sm backdrop-blur">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.34em] text-emerald-950/70">
-              SafraPlan
-            </p>
-            <p className="text-sm text-stone-700">Planejamento e agricultura de precisao</p>
-          </div>
-          <div className="rounded-full bg-emerald-950 px-4 py-2 text-xs font-semibold uppercase tracking-[0.28em] text-stone-50">
-            Agro auth wave
-          </div>
-        </header>
-
-        <div className="grid flex-1 gap-8 py-8 lg:grid-cols-[1.2fr_0.85fr] lg:items-center">
-          <section className="space-y-7">
-            <div className="inline-flex rounded-full border border-white/50 bg-white/60 px-4 py-2 text-xs font-semibold uppercase tracking-[0.3em] text-emerald-950 shadow-sm">
-              Federal District • Cerrado • Brasil
-            </div>
-
-            <div className="space-y-5">
-              <h1 className="max-w-4xl font-serif text-5xl leading-tight sm:text-6xl">
-                Um painel agro para abrir a safra com controle de acesso e cara de campo.
-              </h1>
-              <p className="max-w-2xl text-base leading-7 text-stone-800 sm:text-lg">
-                A plataforma ja nasce com autenticacao pronta para o produtor entrar,
-                manter sessao ativa e evoluir para fazendas, talhoes, clima e satelite
-                sem perder a identidade visual de operacao rural.
-              </p>
-            </div>
-
-            <div className="grid gap-4 md:grid-cols-3">
-              {highlights.map((item) => (
-                <article
-                  key={item}
-                  className="rounded-[1.75rem] border border-white/50 bg-[#f8f1de]/75 p-4 shadow-lg shadow-emerald-950/10 backdrop-blur"
-                >
-                  <div className="mb-3 h-2 w-14 rounded-full bg-gradient-to-r from-emerald-900 via-lime-700 to-amber-700" />
-                  <p className="text-sm leading-6 text-stone-700">{item}</p>
-                </article>
-              ))}
-            </div>
-
-            <div className="rounded-[2rem] border border-emerald-950/10 bg-[#3d4b2d] p-6 text-stone-100 shadow-xl shadow-emerald-950/15">
-              <p className="text-xs font-semibold uppercase tracking-[0.28em] text-lime-200/90">
-                Operacao atual
-              </p>
-              <div className="mt-4 flex flex-wrap gap-3">
-                <span className="rounded-full bg-white/10 px-4 py-2 text-sm">JWT</span>
-                <span className="rounded-full bg-white/10 px-4 py-2 text-sm">Express + Prisma</span>
-                <span className="rounded-full bg-white/10 px-4 py-2 text-sm">Sessao no navegador</span>
-              </div>
-              <p className="mt-4 max-w-2xl text-sm leading-6 text-stone-200">
-                Proxima colheita de features: usuario autenticado, cadastro de fazenda,
-                talhoes e desenho de poligonos sobre o mapa.
-              </p>
-            </div>
-          </section>
-
-          <aside className="rounded-[2rem] border border-white/50 bg-[#f5eed7]/85 p-6 shadow-2xl shadow-stone-900/10 backdrop-blur sm:p-7">
-            <div className="mb-6 flex items-center justify-between">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.28em] text-stone-500">
-                  Caderno de acesso
-                </p>
-                <h2 className="mt-2 font-serif text-3xl text-stone-900">
-                  {mode === 'signup' ? 'Criar conta' : 'Entrar'}
-                </h2>
-              </div>
-              <div className="rounded-full bg-amber-950 px-3 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-amber-100">
-                MVP
-              </div>
-            </div>
-
-            <div className="mb-5 inline-flex rounded-full bg-stone-900/6 p-1">
-              <button
-                className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
-                  mode === 'signup' ? 'bg-stone-900 text-stone-50' : 'text-stone-700'
-                }`}
-                onClick={() => setMode('signup')}
-                type="button"
-              >
-                Cadastro
-              </button>
-              <button
-                className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
-                  mode === 'login' ? 'bg-stone-900 text-stone-50' : 'text-stone-700'
-                }`}
-                onClick={() => setMode('login')}
-                type="button"
-              >
-                Login
-              </button>
-            </div>
-
-            <form className="space-y-4" onSubmit={handleSubmit}>
-              <label className="block">
-                <span className="mb-2 block text-sm font-semibold text-stone-700">
-                  E-mail
-                </span>
-                <input
-                  className="w-full rounded-2xl border border-stone-300 bg-white px-4 py-3 text-base outline-none transition focus:border-emerald-800 focus:ring-4 focus:ring-emerald-900/10"
-                  type="email"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  placeholder="produtor@exemplo.com.br"
-                  required
-                />
-              </label>
-
-              <label className="block">
-                <span className="mb-2 block text-sm font-semibold text-stone-700">
-                  Senha
-                </span>
-                <input
-                  className="w-full rounded-2xl border border-stone-300 bg-white px-4 py-3 text-base outline-none transition focus:border-emerald-800 focus:ring-4 focus:ring-emerald-900/10"
-                  type="password"
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  placeholder="Minimo de 8 caracteres"
-                  minLength={8}
-                  required
-                />
-              </label>
-
-              <button
-                className="w-full rounded-2xl bg-[#314126] px-5 py-3 text-sm font-semibold uppercase tracking-[0.2em] text-stone-50 transition hover:bg-[#243119] disabled:cursor-not-allowed disabled:opacity-70"
-                disabled={loading}
-                type="submit"
-              >
-                {loading
-                  ? 'Processando'
-                  : mode === 'signup'
-                    ? 'Abrir conta'
-                    : 'Entrar no painel'}
-              </button>
-            </form>
-
-            <div className="mt-5 rounded-[1.5rem] border border-emerald-950/10 bg-white/70 p-4">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-stone-500">
-                Status da sessao
-              </p>
-              <p className="mt-2 text-sm leading-6 text-stone-700">{status}</p>
-
-              {user ? (
-                <div className="mt-4 space-y-3">
-                  <div className="rounded-2xl bg-emerald-950 px-4 py-3 text-sm text-stone-50">
-                    Conectado como <strong>{user.email}</strong>
-                  </div>
-                  <button
-                    className="w-full rounded-2xl border border-stone-300 px-4 py-3 text-sm font-semibold text-stone-800 transition hover:bg-stone-100"
-                    onClick={handleLogout}
-                    type="button"
-                  >
-                    Encerrar sessao
-                  </button>
-                </div>
-              ) : null}
-            </div>
-          </aside>
-        </div>
-      </section>
-    </main>
+    <Routes>
+      <Route
+        path="/"
+        element={
+          <LandingPage
+            isAuthenticated={Boolean(user)}
+            onGoToAuth={() => navigate('/auth')}
+            onGoToDashboard={() => navigate('/dashboard')}
+          />
+        }
+      />
+      <Route
+        path="/auth"
+        element={
+          user ? (
+            <Navigate replace to="/dashboard" />
+          ) : (
+            <AuthPage loading={loading} onBack={() => navigate('/')} onSubmit={handleAuth} status={status} />
+          )
+        }
+      />
+      <Route
+        path="/dashboard"
+        element={
+          user ? (
+            <DashboardPage
+              onDeleteFarm={deleteFarm}
+              onDeleteTalhao={deleteTalhao}
+              farms={farms}
+              onCreateFarm={createFarm}
+              onCreateTalhao={createTalhao}
+              onLogout={logout}
+              onSelectFarm={setSelectedFarmId}
+              onUpdateFarm={updateFarm}
+              onUpdateTalhao={updateTalhao}
+              selectedFarmId={selectedFarm?.id ?? ''}
+              status={status}
+              token={token}
+              user={user}
+            />
+          ) : (
+            <Navigate replace to="/auth" />
+          )
+        }
+      />
+      <Route path="*" element={<Navigate replace to="/" />} />
+    </Routes>
   )
 }
-
-export default App
