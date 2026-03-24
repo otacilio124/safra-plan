@@ -61,6 +61,7 @@ The first backend slice already includes:
 - environment validation with Zod
 - Prisma client bootstrap
 - health and metadata routes
+- auth routes for signup, login, and authenticated user retrieval
 - PostgreSQL datasource configuration with PostGIS extension enabled in Prisma schema
 
 ## Data Flow Direction

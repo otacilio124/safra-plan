@@ -40,6 +40,27 @@ Example response:
 
 Returns basic API metadata and current project focus.
 
+### `POST /api/auth/signup`
+
+Creates a user with email and password and returns an access token.
+
+Payload:
+
+```json
+{
+  "email": "produtor@exemplo.com.br",
+  "password": "segredo123"
+}
+```
+
+### `POST /api/auth/login`
+
+Authenticates an existing user and returns an access token.
+
+### `GET /api/auth/me`
+
+Returns the authenticated user from a Bearer token.
+
 ## Planned External Integrations
 
 ### Weather
@@ -84,4 +105,4 @@ Planned variables:
 
 ## Status
 
-The API foundation is implemented, but business endpoints are still pending future phases.
+Authentication endpoints are now implemented for MVP foundation. Farm, talhao, weather, and satellite endpoints remain pending.

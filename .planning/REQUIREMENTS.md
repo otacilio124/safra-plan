@@ -100,9 +100,9 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| AUTH-01 | Phase 3 | Pending |
-| AUTH-02 | Phase 3 | Pending |
-| AUTH-03 | Phase 3 | Pending |
+| AUTH-01 | Phase 3 | In Progress |
+| AUTH-02 | Phase 3 | In Progress |
+| AUTH-03 | Phase 3 | In Progress |
 | FARM-01 | Phase 4 | Pending |
 | FARM-02 | Phase 4 | Pending |
 | FARM-03 | Phase 4 | Pending |

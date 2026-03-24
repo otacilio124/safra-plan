@@ -69,6 +69,7 @@ Completed so far:
 - Initial project documentation created in [`/docs`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/docs) and [`.planning`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/.planning)
 - Backend foundation created in [`/backend`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/backend)
 - Docker Compose development stack created for frontend, backend, and PostGIS
+- Authentication MVP endpoints and frontend access screen created
 
 ## Planned MVP Features
 

@@ -45,6 +45,7 @@ docker compose up --build
 
 - frontend: `http://localhost:5173`
 - backend health: `http://localhost:3333/api/health`
+- auth profile: `http://localhost:3333/api/auth/me` with Bearer token
 
 ## Volume Strategy
 
