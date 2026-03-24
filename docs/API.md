@@ -1,10 +1,10 @@
 # API
 
-## Purpose
+## Objetivo
 
-This document will track the backend contract for SafraPlan, including internal resources, external integrations, and environment requirements.
+Este documento registra o contrato da API do SafraPlan, incluindo recursos internos, integracoes externas e requisitos de ambiente.
 
-## Planned Internal Resource Groups
+## Grupos De Recursos Internos (planejados)
 
 - `/auth`
 - `/farms`
@@ -15,17 +15,17 @@ This document will track the backend contract for SafraPlan, including internal 
 - `/alerts`
 - `/exports`
 
-## Implemented Endpoints
+## Endpoints Implementados
 
 ### `GET /`
 
-Returns a lightweight service message.
+Retorna uma mensagem simples de servico.
 
 ### `GET /api/health`
 
-Checks API availability and database connectivity.
+Verifica disponibilidade da API e conectividade com o banco.
 
-Example response:
+Exemplo de resposta:
 
 ```json
 {
@@ -38,11 +38,11 @@ Example response:
 
 ### `GET /api/meta`
 
-Returns basic API metadata and current project focus.
+Retorna metadados basicos da API e foco atual do projeto.
 
 ### `POST /api/auth/signup`
 
-Creates a user with email and password and returns an access token.
+Cria usuario com email/senha e retorna token de acesso.
 
 Payload:
 
@@ -55,47 +55,47 @@ Payload:
 
 ### `POST /api/auth/login`
 
-Authenticates an existing user and returns an access token.
+Autentica usuario existente e retorna token de acesso.
 
 ### `GET /api/auth/me`
 
-Returns the authenticated user from a Bearer token.
+Retorna usuario autenticado a partir de Bearer token.
 
-## Planned External Integrations
+## Integracoes Externas Planejadas
 
-### Weather
+### Clima
 
-Candidates under evaluation:
+Fontes candidatas:
 
-- Embrapa or ClimAPI-compatible sources
+- fontes compativeis com Embrapa ou ClimAPI
 - HG Brasil
 - Climatempo
 
-Expected normalized fields:
+Campos normalizados esperados:
 
-- forecast timestamp
-- precipitation probability
-- accumulated rain
-- temperature
-- alert conditions
+- timestamp da previsao
+- probabilidade de precipitacao
+- chuva acumulada
+- temperatura
+- condicoes de alerta
 
-### Satellite
+### Satelite
 
-Candidates under evaluation:
+Fontes candidatas:
 
 - Sentinel Hub API
 - Google Earth Engine free tier
 
-Expected capabilities:
+Capacidades esperadas:
 
-- true-color layer retrieval
-- NDVI layer retrieval
-- polygon statistics
-- historical series lookup
+- camada true-color
+- camada NDVI
+- estatisticas por poligono
+- serie historica
 
-## Environment Variables
+## Variaveis De Ambiente
 
-Planned variables:
+Variaveis planejadas:
 
 - `DATABASE_URL`
 - `JWT_SECRET`
@@ -105,4 +105,5 @@ Planned variables:
 
 ## Status
 
-Authentication endpoints are now implemented for MVP foundation. Farm, talhao, weather, and satellite endpoints remain pending.
+Endpoints de autenticacao ja implementados para base do MVP. Endpoints de fazenda, talhao, clima e satelite continuam evoluindo por fases.
+

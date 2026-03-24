@@ -1,49 +1,49 @@
-# Architecture
+# Arquitetura
 
-## Overview
+## Visao Geral
 
-SafraPlan is structured as a multi-service platform with a React frontend, an Express API, and a PostgreSQL/PostGIS database. The architecture is now prepared for local development through Docker Compose so frontend, backend, and spatial database concerns can evolve independently.
+SafraPlan esta estruturado como uma plataforma multi-servico com frontend React, API Express e banco PostgreSQL/PostGIS. A arquitetura foi preparada para desenvolvimento local com Docker Compose, permitindo evolucao independente de frontend, backend e camada espacial.
 
-## Initial Service Boundaries
+## Fronteiras Iniciais De Servico
 
-- `frontend`: React 18 + Vite + TypeScript application
-- `backend`: Node.js + Express + Prisma API
-- `database`: PostgreSQL + PostGIS for relational and spatial data
+- `frontend`: aplicacao React 18 + Vite + TypeScript
+- `backend`: API Node.js + Express + Prisma
+- `database`: PostgreSQL + PostGIS para dados relacionais e geoespaciais
 
-## Current Runtime Topology
+## Topologia Atual De Runtime
 
-- `frontend` runs on `localhost:5173`
-- `backend` runs on `localhost:3333`
-- `postgres` runs on `localhost:5432`
+- `frontend` em `localhost:5173`
+- `backend` em `localhost:3333`
+- `postgres` em `localhost:5432`
 
-Docker Compose orchestrates the three services with source bind mounts for fast development and isolated named volumes for `node_modules` and database persistence.
+O Docker Compose orquestra os tres servicos com bind mount do codigo-fonte para iteracao rapida e volumes nomeados para `node_modules` e persistencia do banco.
 
-## Core Domain Modules
+## Modulos De Dominio
 
-- Authentication and session management
-- Farm and talhao management
-- Map editing and polygon storage
-- Agronomic planning calendar
-- Weather ingestion and normalization
-- Satellite layer retrieval and NDVI analysis
-- Alerts and dashboard summaries
-- Export services for PDF and geospatial formats
+- autenticacao e gestao de sessao
+- gestao de fazendas e talhoes
+- edicao de mapa e persistencia de poligonos
+- calendario de planejamento agronomico
+- ingestao e normalizacao de dados de clima
+- recuperacao de camadas de satelite e analise NDVI
+- alertas e visao de dashboard
+- exportacao para PDF e formatos geoespaciais
 
-## Frontend Notes
+## Notas Do Frontend
 
-The frontend foundation has been initialized in [`/safra-plan`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/safra-plan) with React 18, Vite, TypeScript, and Tailwind CSS.
+A base do frontend foi inicializada em [`/safra-plan`](../safra-plan) com React 18, Vite, TypeScript e Tailwind CSS.
 
-Planned frontend layers:
+Camadas planejadas no frontend:
 
-- application shell and responsive navigation
-- map workspace for polygon drawing and overlays
-- dashboard cards and alert surfaces
-- planning calendar and talhao detail views
-- offline-aware caching and sync strategy
+- shell da aplicacao e navegacao responsiva
+- workspace de mapa para desenho de poligonos e overlays
+- cards de dashboard e superficies de alerta
+- calendario de planejamento e detalhes do talhao
+- estrategia de cache/sincronizacao com foco offline
 
-## Backend Notes
+## Notas Do Backend
 
-The backend will expose REST endpoints initially for:
+A API backend expoe inicialmente rotas REST para:
 
 - auth
 - farms
@@ -53,30 +53,31 @@ The backend will expose REST endpoints initially for:
 - alerts
 - export jobs
 
-Spatial operations will rely on PostGIS for centroid extraction, area computation, and polygon persistence.
+Operacoes espaciais usam PostGIS para centroid, calculo de area e persistencia de poligonos.
 
-The first backend slice already includes:
+Primeiro slice backend ja implementado:
 
-- Express app bootstrap
-- environment validation with Zod
-- Prisma client bootstrap
-- health and metadata routes
-- auth routes for signup, login, and authenticated user retrieval
-- PostgreSQL datasource configuration with PostGIS extension enabled in Prisma schema
+- bootstrap da aplicacao Express
+- validacao de ambiente com Zod
+- bootstrap do Prisma Client
+- rotas de health e metadata
+- rotas de auth para signup, login e usuario autenticado
+- datasource PostgreSQL com extensao PostGIS habilitada no schema Prisma
 
-## Data Flow Direction
+## Direcao Do Fluxo De Dados
 
-1. User draws or edits a talhao in the frontend.
-2. Backend validates and persists GeoJSON in PostGIS.
-3. Weather and satellite services resolve data using polygon or centroid.
-4. Derived indicators return to the frontend for dashboard, alerts, and detail views.
+1. Usuario desenha ou edita talhao no frontend.
+2. Backend valida e persiste GeoJSON no PostGIS.
+3. Servicos de clima/satelite resolvem dados por poligono ou centroid.
+4. Indicadores derivados retornam ao frontend para dashboard, alertas e detalhes.
 
-## Build Order
+## Ordem De Evolucao
 
-1. Frontend foundation
-2. Docker and local infrastructure
-3. Backend API and database
-4. Map editing and polygon persistence
-5. Weather integration
-6. Satellite layers and NDVI analytics
-7. Alerts, dashboard, and exports
+1. fundacao de frontend
+2. infraestrutura local com Docker
+3. backend API e banco
+4. edicao de mapa e persistencia de poligonos
+5. integracao de clima
+6. camadas de satelite e analise NDVI
+7. alertas, dashboard e exportacoes
+

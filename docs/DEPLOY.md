@@ -1,67 +1,68 @@
 # Deploy
 
-## Deployment Goal
+## Objetivo De Deploy
 
-SafraPlan will be deployable locally for development and later in container-friendly environments using Docker and docker-compose.
+O SafraPlan deve rodar localmente para desenvolvimento e, depois, em ambientes orientados a container com Docker e docker-compose.
 
-## Services
+## Servicos
 
-- frontend container
-- backend container
-- postgres/postgis container
+- container frontend
+- container backend
+- container postgres/postgis
 
-## Development Expectations
+## Expectativas De Desenvolvimento
 
-- bind-mounted source code for fast iteration
-- isolated service configuration via environment variables
-- documented bootstrap flow for local and Docker usage
+- codigo com bind mount para iteracao rapida
+- configuracao isolada por variaveis de ambiente
+- fluxo de bootstrap documentado para uso local e Docker
 
-## Development Stack
+## Stack De Desenvolvimento
 
-- `frontend`: Vite dev server on port `5173`
-- `backend`: Express API on port `3333`
-- `postgres`: PostGIS-enabled PostgreSQL on port `5432`
+- `frontend`: Vite em `5173`
+- `backend`: Express API em `3333`
+- `postgres`: PostgreSQL com PostGIS em `5432`
 
-## Files Added
+## Arquivos De Infra
 
-- [`docker-compose.yml`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/docker-compose.yml)
-- [`backend/Dockerfile`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/backend/Dockerfile)
-- [`backend/.dockerignore`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/backend/.dockerignore)
-- [`safra-plan/Dockerfile`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/safra-plan/Dockerfile)
-- [`safra-plan/.dockerignore`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/safra-plan/.dockerignore)
-- [`.dockerignore`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/.dockerignore)
-- [`.env.example`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/.env.example)
+- [`docker-compose.yml`](../docker-compose.yml)
+- [`backend/Dockerfile`](../backend/Dockerfile)
+- [`backend/.dockerignore`](../backend/.dockerignore)
+- [`safra-plan/Dockerfile`](../safra-plan/Dockerfile)
+- [`safra-plan/.dockerignore`](../safra-plan/.dockerignore)
+- [`.dockerignore`](../.dockerignore)
+- [`.env.example`](../.env.example)
 
-## Local Docker Workflow
+## Fluxo Docker Local
 
-1. Create a local env file from [`.env.example`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/.env.example).
-2. Start the stack:
+1. Crie arquivo local de ambiente a partir de [`.env.example`](../.env.example).
+2. Suba stack:
 
 ```bash
 docker compose up --build
 ```
 
-3. Open:
+3. Acesse:
 
 - frontend: `http://localhost:5173`
-- backend health: `http://localhost:3333/api/health`
-- auth profile: `http://localhost:3333/api/auth/me` with Bearer token
+- health backend: `http://localhost:3333/api/health`
+- perfil auth: `http://localhost:3333/api/auth/me` (com Bearer token)
 
-## Volume Strategy
+## Estrategia De Volumes
 
-- bind mounts keep source code live inside containers
-- named volumes preserve `node_modules` inside each Node container
-- a named Postgres volume preserves database state between restarts
+- bind mounts mantem codigo atualizado dentro dos containers
+- volumes nomeados preservam `node_modules` de cada app Node
+- volume nomeado do Postgres preserva estado do banco entre reinicios
 
-## Planned Deployment Topics
+## Topicos Planejados De Deploy
 
-- Dockerfiles for frontend and backend
-- `.dockerignore` strategy
-- `docker-compose.yml` for multi-service orchestration
-- PostGIS initialization
-- production environment variable checklist
-- image build and run commands
+- Dockerfiles de frontend e backend
+- estrategia de `.dockerignore`
+- `docker-compose.yml` multi-servico
+- inicializacao de PostGIS
+- checklist de variaveis para producao
+- comandos de build e run de imagem
 
 ## Status
 
-Development containerization is now implemented. Production deployment hardening will come in later phases.
+Containerizacao de desenvolvimento ja implementada. Endurecimento de deploy em producao entra nas proximas fases.
+

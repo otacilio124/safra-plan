@@ -1,138 +1,136 @@
-# SafraPlan - Crop Planning & Precision Farming Platform
+# SafraPlan - Plataforma de Planejamento de Safra e Agricultura de Precisao
 
-SafraPlan is an open-source crop planning and precision farming platform focused on Brazil, especially producers in the Cerrado and the Federal District. It combines farm and field registration, polygon mapping, weather intelligence, ZARC-aware crop planning, and satellite-based NDVI monitoring in one practical system designed for real field use.
+SafraPlan e uma plataforma open-source de planejamento de safra e agricultura de precisao focada no Brasil, especialmente em produtores do Cerrado e do Distrito Federal. A proposta e integrar em um unico fluxo: cadastro de fazendas e talhoes, mapeamento de poligonos, inteligencia de clima, planejamento com base em ZARC e monitoramento NDVI por satelite.
 
-## Why This Was Built
+## Por Que Este Projeto Foi Criado
 
-Most available platforms in this space are powerful but expensive, fragmented, or not truly localized for Brazilian producers. SafraPlan exists to offer a free or low-cost alternative that joins together the most important planning workflows in one place:
+Muitas ferramentas do mercado sao fortes, mas caras, fragmentadas ou pouco adaptadas ao contexto do produtor brasileiro. O SafraPlan nasce para oferecer uma alternativa gratuita ou de baixo custo, reunindo os fluxos mais importantes em um unico sistema:
 
-- map farms and talhoes precisely
-- monitor rainfall and planting windows
-- correlate satellite indicators with field conditions
-- support faster and more confident safra decisions
+- mapear fazendas e talhoes com precisao
+- acompanhar chuva e janelas de plantio
+- correlacionar indicadores de satelite com condicoes de campo
+- apoiar decisoes de safra com mais velocidade e confianca
 
-The project is especially motivated by the reality of family and medium farmers in the Cerrado, where timing, climate variability, and operational simplicity directly affect productivity and income.
+Este projeto e motivado pela realidade de produtores familiares e medios do Cerrado, onde tempo de operacao, variabilidade climatica e simplicidade de uso impactam diretamente produtividade e renda.
 
-## Academic Benefits
+## Beneficios Academicos
 
-SafraPlan is also designed as a strong academic and portfolio project for undergraduate and graduate work in:
+SafraPlan tambem foi pensado como projeto forte para TCC, iniciacao cientifica, portfolio e pesquisa aplicada em:
 
-- Agronomy
-- Computer Science
-- Information Systems
-- Agribusiness
-- Geoprocessing and Remote Sensing
+- Agronomia
+- Ciencia da Computacao
+- Sistemas de Informacao
+- Agronegocio
+- Geoprocessamento e Sensoriamento Remoto
 
-It demonstrates practical application of:
+O projeto demonstra na pratica:
 
-- GIS and spatial databases with PostGIS
-- polygon editing and geospatial UX
-- weather-data integration for agriculture
-- remote sensing with Sentinel-2 imagery and NDVI
-- modern full-stack architecture with React, Node.js, Prisma, and Docker
+- GIS e banco espacial com PostGIS
+- edicao de poligonos e UX geoespacial
+- integracao de dados climaticos para agricultura
+- sensoriamento remoto com Sentinel-2 e NDVI
+- arquitetura full-stack moderna com React, Node.js, Prisma e Docker
 
-This makes the project suitable for thesis work, scientific initiation, portfolio building, and applied research related to Precision Agriculture in Brazilian universities.
+## Filosofia Do Projeto
 
-## Project Philosophy
+SafraPlan e uma ferramenta open-source para apoiar produtores familiares e medios na eficiencia do planejamento de safra, usando dados de satelite gratuitos/acessiveis, APIs climaticas brasileiras e mapeamento digital preciso de talhoes.
 
-SafraPlan is an open-source tool to help Brazilian family and medium farmers plan their safra efficiently using free or affordable satellite data, official or accessible Brazilian weather APIs, and accurate digital field mapping.
+Valor central do produto:
 
-The platform is being built around a clear value proposition:
+> desenhar talhoes, entender risco de chuva e visualizar NDVI real deve acontecer em um fluxo integrado.
 
-> drawing talhoes, understanding rain risk, and seeing real satellite NDVI should happen in one integrated workflow.
+## Autor
 
-## Author
+Projeto criado por Otacilio de Oliveira Neto, Distrito Federal, Brasil.
 
-Projeto criado por Otacilio de Oliveira Neto, Federal District, Brazil.
-
-## Core Stack
+## Stack Principal
 
 - Frontend: React 18, Vite, TypeScript
-- Styling: Tailwind CSS via the official Vite integration
-- UI: shadcn/ui with Radix primitives
-- Maps: Leaflet.js and Leaflet.Draw
-- Satellite imagery: Sentinel Hub API or Google Earth Engine free tier
+- Estilo: Tailwind CSS com integracao oficial do Vite
+- UI: shadcn/ui com componentes Radix
+- Mapas: Leaflet.js e Leaflet.Draw
+- Imagens de satelite: Sentinel Hub API ou Google Earth Engine (free tier)
 - Backend: Node.js, Express, Prisma ORM
-- Database: PostgreSQL with PostGIS
-- Containerization: Docker and docker-compose
+- Banco: PostgreSQL com PostGIS
+- Containers: Docker e docker-compose
 
-## Current Status
+## Status Atual
 
-This repository is in the initial foundation phase.
+Este repositorio ja possui base funcional inicial.
 
-Completed so far:
+Concluido ate agora:
 
-- Git repository initialized
-- Vite React TypeScript app scaffolded in [`/safra-plan`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/safra-plan)
-- Tailwind CSS integrated using the official Vite plugin flow
-- React aligned to version 18
-- Initial project documentation created in [`/docs`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/docs) and [`.planning`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/.planning)
-- Backend foundation created in [`/backend`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/backend)
-- Docker Compose development stack created for frontend, backend, and PostGIS
-- Authentication MVP endpoints and frontend access screen created
+- repositorio Git inicializado
+- app React + Vite + TypeScript criado em [`/safra-plan`](./safra-plan)
+- Tailwind CSS integrado pelo fluxo oficial do Vite
+- React alinhado na versao 18
+- documentacao inicial criada em [`/docs`](./docs) e [`.planning`](./.planning)
+- fundacao do backend criada em [`/backend`](./backend)
+- stack Docker Compose para frontend, backend e PostGIS
+- autenticacao MVP e tela inicial de acesso
 
-## Planned MVP Features
+## Funcionalidades Previstas No MVP
 
-- User authentication with email/password and JWT
-- Farm registration with multiple talhoes
-- Interactive polygon drawing and editing on the map
-- Automatic area calculation in hectares
-- Talhao agronomic details and historical context
-- Crop planning calendar with ZARC-based windows
-- Weather monitoring for each talhao using centroid-based forecast lookup
-- Sentinel-2 RGB and NDVI overlays
-- NDVI history and rainfall correlation
-- Operational alerts for planning, weather, and vegetation changes
-- Dashboard with health, readiness, and risk status
-- Export to PDF and geospatial formats such as KML and Shapefile
+- autenticacao com email/senha e JWT
+- cadastro de fazendas e multiplos talhoes
+- desenho e edicao de poligonos no mapa
+- calculo automatico de area em hectares
+- dados agronomicos do talhao e historico
+- calendario de planejamento com regras de ZARC
+- monitoramento climatico por centroid do talhao
+- camadas Sentinel-2 RGB e NDVI
+- historico de NDVI e correlacao com chuva
+- alertas operacionais de clima e vegetacao
+- dashboard com saude, prontidao e risco
+- exportacao para PDF e formatos geoespaciais (KML/Shapefile)
 
-## Repository Structure
+## Estrutura Do Repositorio
 
-- [`/safra-plan`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/safra-plan): frontend application scaffold
-- [`/backend`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/backend): backend API, Prisma schema, and runtime config
-- [`/docker-compose.yml`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/docker-compose.yml): local multi-service orchestration
-- [`/docs/ARCHITECTURE.md`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/docs/ARCHITECTURE.md): living architecture notes
-- [`/docs/API.md`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/docs/API.md): API contracts and integration notes
-- [`/docs/DEPLOY.md`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/docs/DEPLOY.md): deployment and environment guidance
-- [`.planning/PROJECT.md`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/.planning/PROJECT.md): project context
-- [`.planning/REQUIREMENTS.md`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/.planning/REQUIREMENTS.md): scoped requirements
-- [`.planning/config.json`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/.planning/config.json): workflow defaults
+- [`/safra-plan`](./safra-plan): aplicacao frontend
+- [`/backend`](./backend): API, schema Prisma e configuracoes de runtime
+- [`/docker-compose.yml`](./docker-compose.yml): orquestracao local de servicos
+- [`/docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md): arquitetura viva do sistema
+- [`/docs/API.md`](./docs/API.md): contratos de API e integracoes
+- [`/docs/DEPLOY.md`](./docs/DEPLOY.md): guia de deploy e ambiente
+- [`.planning/PROJECT.md`](./.planning/PROJECT.md): contexto do projeto
+- [`.planning/REQUIREMENTS.md`](./.planning/REQUIREMENTS.md): requisitos ativos
+- [`.planning/config.json`](./.planning/config.json): configuracoes de workflow
 
-## Installation And Run
+## Instalacao E Execucao
 
-### Prerequisites
+### Pre-Requisitos
 
 - Node.js 20+
 - npm 10+
-- Docker Desktop with Linux containers enabled (for Docker workflow)
+- Docker Desktop com containers Linux habilitados (para fluxo Docker)
 
-### 1. Clone And Configure
+### 1. Clonar E Configurar
 
 ```bash
-git clone <your-repo-url>
+git clone <url-do-repositorio>
 cd safrabox
 copy .env.example .env
 ```
 
-### 2. Run With Docker (recommended)
+### 2. Rodar Com Docker (recomendado)
 
 ```bash
 docker compose up --build
 ```
 
-Services:
+Servicos:
 
 - Frontend: `http://localhost:5173`
-- Backend API: `http://localhost:3333`
-- Backend health: `http://localhost:3333/api/health`
+- API Backend: `http://localhost:3333`
+- Health da API: `http://localhost:3333/api/health`
 
-Stop stack:
+Parar stack:
 
 ```bash
 docker compose down
 ```
 
-### 3. Run Locally Without Docker
+### 3. Rodar Local Sem Docker
 
 1. Backend:
 
@@ -144,7 +142,7 @@ npx prisma db push
 npm run dev
 ```
 
-2. Frontend (new terminal):
+2. Frontend (novo terminal):
 
 ```bash
 cd safra-plan
@@ -152,12 +150,12 @@ npm install
 npm run dev
 ```
 
-3. Open:
+3. Abrir:
 
 - Frontend: `http://localhost:5173`
-- API health: `http://localhost:3333/api/health`
+- Health da API: `http://localhost:3333/api/health`
 
-### 4. Production Build Check
+### 4. Verificacao De Build
 
 ```bash
 cd backend
@@ -166,71 +164,70 @@ cd ../safra-plan
 npx tsc -b
 ```
 
-## API Keys Setup
+## Configuracao De Chaves/API Keys
 
-The following integrations are planned and will require environment variables:
+Integracoes planejadas que exigem variaveis de ambiente:
 
-- Sentinel Hub client credentials
-- Weather provider API key such as HG Brasil, Climatempo, or Embrapa-compatible service
-- JWT secret
-- PostgreSQL connection URL
+- credenciais do Sentinel Hub
+- chave de API de clima (HG Brasil, Climatempo, Embrapa-compativel)
+- segredo JWT
+- URL de conexao PostgreSQL
 
-Detailed setup instructions are maintained in:
+Detalhes de configuracao:
 
-- [`docs/API.md`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/docs/API.md)
-- [`docs/DEPLOY.md`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/docs/DEPLOY.md)
+- [`docs/API.md`](./docs/API.md)
+- [`docs/DEPLOY.md`](./docs/DEPLOY.md)
 
-## Documentation
+## Documentacao
 
-Main project docs are maintained and versioned in the `docs` folder:
+Documentacao principal em `docs`:
 
-- [`docs/ARCHITECTURE.md`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/docs/ARCHITECTURE.md): modules, data flow, and technical decisions
-- [`docs/API.md`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/docs/API.md): endpoint contracts, auth flow, payloads, and examples
-- [`docs/DEPLOY.md`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/docs/DEPLOY.md): local, Docker, and deployment guidance
+- [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md): modulos, fluxo de dados e decisoes tecnicas
+- [`docs/API.md`](./docs/API.md): contratos de endpoint, autenticacao, payloads e exemplos
+- [`docs/DEPLOY.md`](./docs/DEPLOY.md): guia local, Docker e deploy
 
-Planning artifacts used by the workflow live in:
+Artefatos de planejamento:
 
-- [`.planning/PROJECT.md`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/.planning/PROJECT.md)
-- [`.planning/REQUIREMENTS.md`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/.planning/REQUIREMENTS.md)
-- [`.planning/ROADMAP.md`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/.planning/ROADMAP.md)
-- [`.planning/STATE.md`](/C:/Users/otacilio.neto/Documents/Projetos/safrabox/.planning/STATE.md)
+- [`.planning/PROJECT.md`](./.planning/PROJECT.md)
+- [`.planning/REQUIREMENTS.md`](./.planning/REQUIREMENTS.md)
+- [`.planning/ROADMAP.md`](./.planning/ROADMAP.md)
+- [`.planning/STATE.md`](./.planning/STATE.md)
 
-## GSD Workflow
+## Workflow GSD
 
-This project is being executed with a GSD-first workflow.
+Este projeto segue fluxo GSD-first.
 
-Expected flow:
+Fluxo esperado:
 
-1. discuss the phase
-2. plan the phase with research
-3. execute in waves with atomic commits
-4. verify the work
-5. prepare it for shipping
+1. discutir a fase
+2. planejar a fase com pesquisa
+3. executar em ondas com commits atomicos
+4. verificar o trabalho
+5. preparar para ship
 
-The current initialization already created the base planning artifacts and phase-2 infrastructure so the next implementation wave can move into backend auth and domain features.
+## Guia De Contribuicao
 
-## Contribution Guide
+Contribuicoes sao bem-vindas, principalmente em:
 
-Contributions are welcome, especially around:
+- integracoes climaticas brasileiras
+- ferramentas geoespaciais
+- fluxos de sensoriamento remoto
+- UX para operador de campo e produtor
+- melhoria de documentacao
 
-- Brazilian agri-climate integrations
-- geospatial tooling
-- remote sensing workflows
-- UX for field operators and producers
-- documentation improvements
+Fluxo sugerido:
 
-Suggested contribution flow:
+1. criar ou escolher branch
+2. manter commits atomicos e claros
+3. documentar mudancas de comportamento
+4. atualizar docs quando API/arquitetura mudar
+5. validar o fluxo impactado antes do PR
 
-1. create or select a branch
-2. keep commits atomic and descriptive
-3. document behavior changes
-4. update docs when architecture or APIs change
-5. validate the affected flow before opening a PR
-
-## License
+## Licenca
 
 MIT
 
-## Credits
+## Creditos
 
 Projeto criado por Otacilio de Oliveira Neto.
+
